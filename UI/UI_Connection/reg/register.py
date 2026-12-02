@@ -34,7 +34,7 @@ class SignUp(QDialog):
                 print("111")
                 state.log_in(user_id=user_id, login=login_text)
                 if self.is_remember_me_reg.isChecked():
-                    settings = QSettings("MyCompany", "MyApp")
+                    settings = QSettings()
                     settings.setValue("login/last_username", login_text)
                     settings.setValue("login/user_id", user_id)
                     settings.setValue("login/remember_me", True)

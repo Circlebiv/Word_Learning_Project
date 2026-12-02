@@ -119,7 +119,7 @@
           <string>Searh it</string>
          </property>
         </widget>
-        <widget class="QComboBox" name="which_table_add_chooser">
+        <widget class="QComboBox" name="folder_chooser">
          <property name="geometry">
           <rect>
            <x>710</x>
@@ -144,7 +144,7 @@
         </widget>
        </widget>
        <widget class="QWidget" name="page">
-        <widget class="QWidget" name="">
+        <widget class="QWidget" name="layoutWidget">
          <property name="geometry">
           <rect>
            <x>20</x>

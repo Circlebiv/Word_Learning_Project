@@ -1,6 +1,7 @@
 import logging
 import sys
 
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QApplication
 
 from Core.identification import is_remember_me_active
@@ -18,6 +19,9 @@ logging.basicConfig(
 )
 
 def main():
+    QCoreApplication.setOrganizationName("Michael_Circle")
+    QCoreApplication.setApplicationName("WD_project")
+
     app = QApplication([])
     if is_remember_me_active():
         log.info("User recognized. Skipping Login")

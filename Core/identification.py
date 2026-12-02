@@ -23,7 +23,7 @@ conn_params = {
 
 
 def forget_user(user_id):
-    settings = QSettings("MyCompany", "MyApp")
+    settings = QSettings()
     is_remembered = settings.value("login/remember_me")
     saved_username = settings.value("login/last_username")
     saved_user_id = settings.value("login/user_id", type=int)
@@ -37,7 +37,7 @@ def forget_user(user_id):
         log.error("No such user")
 
 def is_remember_me_active():
-    settings = QSettings("MyCompany", "MyApp")
+    settings = QSettings()
     is_remembered = settings.value("login/remember_me", False, type=bool)
     saved_username = settings.value("login/last_username")
     saved_user_id = settings.value("login/user_id")
