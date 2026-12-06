@@ -2,13 +2,12 @@ import os
 from datetime import datetime
 
 from dotenv import load_dotenv
-from sqlalchemy import String, create_engine, URL, ForeignKey, select, exists, DateTime, func, UniqueConstraint
+from sqlalchemy import String, create_engine, URL, ForeignKey, select, exists, DateTime, func, UniqueConstraint, delete
 from sqlalchemy.orm import mapped_column, Mapped, DeclarativeBase, Session
 
 from pathlib import Path
 
 from Config.logger_config import log
-from Core import session
 
 base_dir = Path(__file__).resolve().parent.parent
 
@@ -16,6 +15,7 @@ DB_PATH = base_dir / "Databases" / "russian_dictionary.db"
 
 load_dotenv()
 
+IS_CLEAN_FOLDER_ON_DEL_BTN = 1
 SORTING = 0  # if by position
 # SORTING = 1 if by date
 
@@ -72,8 +72,7 @@ class Folders(Base):
     )
 
 
-
-def get_folder_id(name, user_id):
+def get_folder_id(name: str, user_id: int) -> int | None:
     with Session(engine) as session:
         stmt = select(Folders.id).where(
             Folders.folder_name == name,
@@ -117,6 +116,7 @@ def get_folder_position(folder_id):
 
         log.error("Folder with such name hasn't found")
         return None
+
 
 def generate_new_folder_index(user_id):
     with Session(engine) as session:
@@ -211,6 +211,39 @@ def get_all_user_words(user_id):
 
         user_words = session.execute(stmt).scalars().all()
         return user_words
+
+
+def del_user_word(word_id):
+    with Session(engine) as session:
+        # Checking if word were added
+        # UPGRADE_SETTINGS: IF TRIGGER CANCEL WORD'S PROGRESS
+        stmt = delete(LearnedWords).where(
+            LearnedWords.id == word_id,
+        )
+
+        session.execute(stmt)
+        session.commit()
+
+
+def del_user_folder(folder_id):
+    with Session(engine) as session:
+
+        stmt = select(LearnedWords).where(
+            LearnedWords.folder_id == folder_id,
+
+        )
+        words_in_folder = session.execute(stmt).scalars().all()
+        if words_in_folder:
+            for word_object in words_in_folder:
+                del_user_word(word_object.id)
+
+    if IS_CLEAN_FOLDER_ON_DEL_BTN == 1:
+        with Session(engine) as session:
+            stmt = delete(Folders).where(
+                Folders.id == folder_id,
+            )
+            session.execute(stmt)
+            session.commit()
 
 
 def add_user_word(word, trans, user_id, group, folder):
