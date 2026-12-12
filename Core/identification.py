@@ -4,7 +4,7 @@ from pathlib import Path
 import bcrypt
 import keyring
 import mariadb
-from PyQt6.QtCore import QSettings
+from PySide6.QtCore import QSettings
 
 from Config.logger_config import log
 from Core.session import state

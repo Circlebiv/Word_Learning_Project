@@ -1,8 +1,8 @@
 import logging
 import sys
 
-from PyQt6.QtCore import QCoreApplication
-from PyQt6.QtWidgets import QApplication
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import QApplication
 
 from Core.identification import is_remember_me_active
 from UI.UI_Connection.reg.login import Login
@@ -31,7 +31,6 @@ def main():
         window = Login()
 
 
-    window.show()
     app.exec()
 
 

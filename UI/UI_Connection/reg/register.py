@@ -1,20 +1,27 @@
+import os
 import sys
 
 import keyring
-from PyQt6 import uic
-from PyQt6.QtCore import QSettings
-from PyQt6.QtWidgets import QApplication, QDialog
+from PySide6.QtUiTools import QUiLoader
+from PySide6.QtCore import QSettings
+from PySide6.QtWidgets import QApplication, QDialog
 
 from Config.logger_config import log
 from Core.identification import register_user
 from Core.session import state
 from UI.UI_Connection.title_window import Title
 
+basedir = os.path.dirname(__file__)
 
-class SignUp(QDialog):
+class SignUp:
     def __init__(self):
-        super().__init__()
-        uic.loadUi('UI/UI_Design/register.ui', self)  # Загружаем дизайн
+
+        loader = QUiLoader()
+
+        self.ui = loader.load("UI/UI_Design/register.ui")
+        self.ui.setWindowTitle("MainWindow Title")
+        self.ui.show()
+
         self.sign_up_button.clicked.connect(self.sign_up)
         self.title_window = Title()
         self.is_remember_me_reg.isChecked()
