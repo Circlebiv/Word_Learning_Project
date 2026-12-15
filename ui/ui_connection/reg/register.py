@@ -7,9 +7,9 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QDialog
 
 from Config.logger_config import log
-from Core.identification import register_user
-from Core.session import state
-from UI.UI_Connection.title_window import Title
+from сore.identification import register_user
+from сore.session import state
+from ui.ui_connection.title_window import Title
 
 basedir = os.path.dirname(__file__)
 
@@ -18,7 +18,7 @@ class SignUp:
 
         loader = QUiLoader()
 
-        self.ui = loader.load("UI/UI_Design/register.ui")
+        self.ui = loader.load("ui/ui_design/register.ui")
         self.ui.setWindowTitle("MainWindow Title")
         self.ui.show()
 

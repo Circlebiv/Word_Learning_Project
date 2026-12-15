@@ -77,13 +77,13 @@ def search_in_dictionary(words, table, is_phrasal):
     elif en:
         print(result)
         for word_and_translation in result:
-            print(word_and_translation)
+            # print(word_and_translation)
             for meaning in word_and_translation:
-                print(meaning)  # CLEAN PRINTS
-                print("------", meaning[0])
+                # print(meaning)  # CLEAN PRINTS
+                # print("------", meaning[0])
                 for elem in meaning[0].replace(";", ",").split(","):
-                    print(f"zzzzz {elem}")
-                    print((elem.strip(), meaning[1], meaning[-1]))
+                    # print(f"zzzzz {elem}")
+                    # print((elem.strip(), meaning[1], meaning[-1]))
                     if any(word in elem for word in  words): #Fixed search bug
                         print(f"yyyyy {elem}")
                         if (is_phrasal and (elem.strip().count(" ") != 0 or elem.strip().count("-") != 0)) or not is_phrasal:
@@ -91,11 +91,11 @@ def search_in_dictionary(words, table, is_phrasal):
 
     # Short (more appropriate) words become first
     # Added x[0] not in words to return imputed word firstly
-    print(flattened)
+    # print(flattened)
     flattened = sorted(flattened, key=lambda x: (x[0] not in words, len(x[0])))
 
-
-    print(flattened)
+    #
+    # print(flattened)
 
     log.info(f"Success result list (всего {len(flattened)}):")
 

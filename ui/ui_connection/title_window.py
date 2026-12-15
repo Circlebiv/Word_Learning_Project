@@ -1,15 +1,28 @@
 import os
+from itertools import chain
 
-from PySide6.QtGui import QStandardItem, QStandardItemModel
+from PySide6.QtGui import QStandardItem, QStandardItemModel, QShortcut, QKeySequence
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QApplication, QMainWindow, QDialog, QHeaderView, QTableWidgetItem, QPushButton, \
+from PySide6.QtWidgets import QApplication, QMainWindow, QDialog, QHeaderView, \
+    QTableWidgetItem, QPushButton, \
     QAbstractItemView
 from PySide6.QtCore import Qt, QSettings, QModelIndex
-from Core.search import search_in_dictionary
-from Core.session import state, UserSession
-from Core.word_operations import add_user_word, get_all_user_words, add_folder, generate_new_folder_index, \
-    get_user_folders, get_folder_id, get_folder_name, del_user_word, del_user_folder
-from Core.identification import forget_user
+from сore.search import search_in_dictionary
+from сore.session import state, UserSession
+from сore.word_operations import (
+    add_user_word,
+    get_all_user_words,
+    add_folder,
+    generate_new_folder_index,
+    get_user_folders,
+    get_folder_id,
+    get_folder_name,
+    del_user_word,
+    del_user_folder,
+    get_all_user_folder_words_id,
+    get_word_bare_and_translation,
+)
+from сore.identification import forget_user
 
 from Config.logger_config import log
 
@@ -25,7 +38,7 @@ class Title:
 
         loader = QUiLoader()
 
-        self.ui = loader.load("UI/UI_Design/title1.ui", None)
+        self.ui = loader.load("ui/ui_design/title1.ui", None)
         self.ui.setWindowTitle("MainWindow Title")
         self.ui.show()
 
@@ -38,11 +51,19 @@ class Title:
         self.options_switcher = self.ui.options_switcher
         self.search_button = self.ui.search_button
         self.is_phrasal = self.ui.is_phrasal
+        self.treeView = self.ui.treeView
 
-        self.ui.search_switcher.clicked.connect(lambda: self.stackedWidget.setCurrentIndex(0))
-        self.ui.main_switcher.clicked.connect(lambda: self.stackedWidget.setCurrentIndex(1))
-        self.ui.options_switcher.clicked.connect(lambda: self.stackedWidget.setCurrentIndex(2))
+        self.ui.search_switcher.clicked.connect(
+            lambda: self.stackedWidget.setCurrentIndex(0)
+        )
+        self.ui.main_switcher.clicked.connect(
+            lambda: self.stackedWidget.setCurrentIndex(1)
+        )
+        self.ui.options_switcher.clicked.connect(
+            lambda: self.stackedWidget.setCurrentIndex(2)
+        )
         self.ui.search_button.clicked.connect(self.search_function)
+
         self.searchline.returnPressed.connect(self.search_function)
 
         self.selected_table = self.ui.table_chooser.currentText()
@@ -50,16 +71,21 @@ class Title:
         self.ui.is_phrasal.setChecked(False)
 
         self.model = QStandardItemModel()
-        self.model.setHorizontalHeaderLabels(["Word", "Translation", "Word progress", "Last review"])
+        self.model.setHorizontalHeaderLabels(
+            ["Word", "Translation", "Word progress", "Last review"]
+        )
 
         self.ui.treeView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.ui.treeView.setModel(self.model)
-        self.ui.treeView.allColumnsShowFocus()
+        self.ui.treeView.allColumnsShowFocus()  # FIX
+        self.treeView.setSelectionMode(self.treeView.selectionMode().MultiSelection)
 
         self.to_fill_tree()
         # self.searchline.textChanged.connect(self.search_function)
 
-        self.ui.searched_words_table.setSortingEnabled(True)  # Sorting with click on heading
+        self.ui.searched_words_table.setSortingEnabled(
+            True
+        )  # Sorting with click on heading
 
         self.ui.forget_me_btn.clicked.connect(self.handle_forget_me)
 
@@ -69,7 +95,55 @@ class Title:
         self.fill_in_folder_chooser()
 
         self.ui.treeView.expanded.connect(lambda idx: self.save_folder_state(idx, True))
-        self.ui.treeView.collapsed.connect(lambda idx: self.save_folder_state(idx, False))
+        self.ui.treeView.collapsed.connect(
+            lambda idx: self.save_folder_state(idx, False)
+        )
+
+        self.ui.learn_button.clicked.connect(self.handle_learn_words)
+        self.ui.learn_button.setShortcut(QKeySequence("Return"))
+
+    def handle_learn_words(self):
+
+        words_to_send = list()
+        indexes = self.treeView.selectedIndexes()
+        print(indexes)
+        word_data = set()
+        folder_data = list()
+
+        mini_list = []
+        for i, index in enumerate(indexes):
+            if i % 5 > 1:
+                continue
+
+            item = self.model.itemFromIndex(index)
+            mini_list.append(item.text())
+
+            if len(mini_list) == 2:
+                if mini_list[1]:
+                    word_data.add(tuple(mini_list.copy()))
+
+                else:
+                    folder_data.append(mini_list.copy())
+                mini_list.clear()
+        print(word_data)
+
+        folder_words = set(
+            chain.from_iterable(
+                map(
+                    lambda x: [get_word_bare_and_translation(elem[0]) for elem in x],
+
+                    map(
+                        lambda x: get_all_user_folder_words_id(
+                            get_folder_id(x[0], self.user_id)
+                        ),
+                        folder_data
+                    )
+
+                )
+            )
+        )
+        all_word_data = folder_words | word_data
+
 
     def expand_manager(self):
 
@@ -77,7 +151,11 @@ class Title:
             item = self.model.item(row, 0)
             if item:
                 table_name = item.text()
-                is_expanded = self.settings.value(f"login/table/{table_name}", False, type=bool)
+                is_expanded = self.settings.value(
+                    f"login/table/{table_name}",
+                    False,
+                    type=bool
+                )
                 if is_expanded:
                     self.ui.treeView.expand(item.index())
 
@@ -124,7 +202,9 @@ class Title:
 
     def clear_tree(self):
         self.model.clear()
-        self.model.setHorizontalHeaderLabels(["Word", "Translation", "Word progress", "Last review", "Action"])
+        self.model.setHorizontalHeaderLabels(
+            ["Word", "Translation", "Word progress", "Last review", "Action"]
+        )
 
         header = self.ui.treeView.header()
 
@@ -160,7 +240,8 @@ class Title:
                 # OPTIONS DELETE/CLEAR
                 del_folder_btn = QPushButton('Delete folder')
                 del_folder_btn.clicked.connect(
-                    lambda checked, fid=folder_id: self.handle_delete_folder(fid))
+                    lambda checked, fid=folder_id: self.handle_delete_folder(fid)
+                )
 
                 self.ui.treeView.setIndexWidget(folder_idx, del_folder_btn)
 
@@ -184,13 +265,21 @@ class Title:
 
                     child_btn_object = QStandardItem()
 
-                    parent_item.appendRow([child_text, child_trans, child_progress, child_lr, child_btn_object])
+                    parent_item.appendRow(
+                        [child_text, child_trans, child_progress, child_lr,
+                         child_btn_object]
+                    )
 
-                    word_idx = self.model.index(child_btn_object.row(), 4, parent_item.index())
+                    word_idx = self.model.index(
+                        child_btn_object.row(),
+                        4,
+                        parent_item.index()
+                    )
 
                     del_word_btn = QPushButton('Delete word')
                     del_word_btn.clicked.connect(
-                        lambda checked, wid=word_id: self.handle_delete_word(wid))
+                        lambda checked, wid=word_id: self.handle_delete_word(wid)
+                    )
 
                     self.ui.treeView.setIndexWidget(word_idx, del_word_btn)
 
@@ -214,7 +303,8 @@ class Title:
         self.searched_words_table.setRowCount(len(found_words))  # Bug fixed why -1 ?
         self.searched_words_table.setColumnCount(3)
         self.searched_words_table.setHorizontalHeaderLabels(
-            ['Words', "Translation", "Action"])  # Add another langs
+            ['Words', "Translation", "Action"]
+        )  # Add another langs
 
         for row, pair in enumerate(found_words):
             word, trans, group = pair
@@ -223,7 +313,9 @@ class Title:
             self.searched_words_table.setItem(row, 1, QTableWidgetItem(str(trans)))
 
             btn = QPushButton('Add')
-            btn.clicked.connect(lambda checked, r=row, g=group: self.add_word_mlist(r, g))  # Late Binding Closures
+            btn.clicked.connect(
+                lambda checked, r=row, g=group: self.add_word_mlist(r, g)
+            )  # Late Binding Closures
             self.searched_words_table.setCellWidget(row, 2, btn)
 
             # Smart column width
@@ -251,7 +343,13 @@ class Title:
         if word_item and trans_item:
 
             # Delegate to core: add word to user's vocabulary
-            add_user_word(word_item, trans_item, self.user_id, group_item, current_folder)
+            add_user_word(
+                word_item,
+                trans_item,
+                self.user_id,
+                group_item,
+                current_folder
+            )
 
             log.info(f"Added word: {word_item} из строки {row}")
             self.to_fill_tree()

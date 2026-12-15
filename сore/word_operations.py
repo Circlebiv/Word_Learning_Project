@@ -170,6 +170,27 @@ def get_user_folders(user_id):
 
     return user_folders
 
+def get_all_user_folder_words_id(folder_id: int):
+    with Session(engine) as session:
+        stmt = select(LearnedWords.id).where(
+            LearnedWords.folder_id == folder_id,
+        )
+
+    user_folder_words = session.execute(stmt).all()
+    return user_folder_words
+
+def get_word_bare_and_translation(word_id: int):
+    with Session(engine) as session:
+        stmt = select(LearnedWords.word, LearnedWords.translation).where(
+            LearnedWords.id == word_id
+        )
+        row = session.execute(stmt).first()
+
+        if row:
+            return row.word, row.translation
+
+        return None
+
 
 class LearnedWords(Base):
     __tablename__ = "learned_words"

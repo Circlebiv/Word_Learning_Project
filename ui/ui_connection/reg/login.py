@@ -6,10 +6,10 @@ from PySide6.QtCore import QSettings
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QApplication, QDialog
 
-from Core.identification import login_user
-from Core.session import state
-from UI.UI_Connection.reg.register import SignUp
-from UI.UI_Connection.title_window import Title
+from сore.identification import login_user
+from сore.session import state
+from ui.ui_connection.reg.register import SignUp
+from ui.ui_connection.title_window import Title
 
 from Config.logger_config import log
 
@@ -21,7 +21,7 @@ class Login:
 
         loader = QUiLoader()
 
-        self.ui = loader.load("UI/UI_Design/login.ui")
+        self.ui = loader.load("ui/ui_design/login.ui")
         self.ui.setWindowTitle("MainWindow Title")
         self.ui.show()
 
