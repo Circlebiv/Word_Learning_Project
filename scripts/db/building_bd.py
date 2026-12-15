@@ -18,7 +18,7 @@ def detect_delimiter(sample_line: str) -> str:
 
 
 def create_sqlite_from_csv(db_name="russian_dictionary.db",
-                            csv_folder="Databases/russian-dictionary-master"):
+                            csv_folder="databases/russian-dictionary-master"):
     # Делаем путь абсолютным относительно расположения САМОГО скрипта,
     # а не текущей рабочей директории (которая зависит от того, откуда запущено).
     if not os.path.isabs(csv_folder):

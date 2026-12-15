@@ -24,7 +24,7 @@ from core.word_operations import (
 )
 from core.identification import forget_user
 
-from Config.logger_config import log
+from config.logger_config import log
 
 basedir = os.path.dirname(__file__)
 

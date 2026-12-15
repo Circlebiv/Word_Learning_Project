@@ -7,11 +7,11 @@ from sqlalchemy.orm import mapped_column, Mapped, DeclarativeBase, Session
 
 from pathlib import Path
 
-from Config.logger_config import log
+from config.logger_config import log
 
 base_dir = Path(__file__).resolve().parent.parent
 
-DB_PATH = base_dir / "Databases" / "russian_dictionary.db"
+DB_PATH = base_dir / "databases" / "russian_dictionary.db"
 
 load_dotenv()
 

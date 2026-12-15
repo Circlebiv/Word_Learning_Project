@@ -6,7 +6,7 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QDialog
 
-from Config.logger_config import log
+from config.logger_config import log
 from core.identification import register_user
 from core.session import state
 from ui.ui_connection.title_window import Title

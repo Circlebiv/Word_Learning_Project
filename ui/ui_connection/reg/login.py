@@ -11,7 +11,7 @@ from core.session import state
 from ui.ui_connection.reg.register import SignUp
 from ui.ui_connection.title_window import Title
 
-from Config.logger_config import log
+from config.logger_config import log
 
 basedir = os.path.dirname(__file__)
 

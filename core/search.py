@@ -2,13 +2,13 @@ import re
 import sqlite3
 from pathlib import Path
 
-from Config.logger_config import log
+from config.logger_config import log
 
 
 def search_in_dictionary(words, table, is_phrasal):
     log.info(f"Получена строка для поиска: '{words}'")
     base_dir = Path(__file__).resolve().parent.parent
-    db_path = base_dir / "Databases" / "russian_dictionary.db"
+    db_path = base_dir / "databases" / "russian_dictionary.db"
 
 
 

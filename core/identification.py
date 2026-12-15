@@ -6,13 +6,13 @@ import keyring
 import mariadb
 from PySide6.QtCore import QSettings
 
-from Config.logger_config import log
+from config.logger_config import log
 from core.session import state
 
 base_dir = Path(__file__).resolve().parent.parent
 
-DB_PATH = base_dir / "Databases" / "russian_dictionary.db"
-USERS_DB_PATH = base_dir / "Databases" / "users.db"
+DB_PATH = base_dir / "databases" / "russian_dictionary.db"
+USERS_DB_PATH = base_dir / "databases" / "users.db"
 
 conn_params = {
     "host": 'localhost',

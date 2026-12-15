@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication
 from core.identification import is_remember_me_active
 from ui.ui_connection.reg.login import Login
 from ui.ui_connection.title_window import Title
-from Config.logger_config import log
+from config.logger_config import log
 
 
 logging.basicConfig(
