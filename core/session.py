@@ -1,4 +1,4 @@
-from сore.word_operations import get_nickname
+from core.word_operations import get_nickname
 
 
 class UserSession:

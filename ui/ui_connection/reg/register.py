@@ -7,8 +7,8 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QDialog
 
 from Config.logger_config import log
-from сore.identification import register_user
-from сore.session import state
+from core.identification import register_user
+from core.session import state
 from ui.ui_connection.title_window import Title
 
 basedir = os.path.dirname(__file__)

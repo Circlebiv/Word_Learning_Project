@@ -7,7 +7,7 @@ import mariadb
 from PySide6.QtCore import QSettings
 
 from Config.logger_config import log
-from сore.session import state
+from core.session import state
 
 base_dir = Path(__file__).resolve().parent.parent
 

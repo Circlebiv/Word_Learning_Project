@@ -7,9 +7,9 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QDialog, QHeaderView, \
     QTableWidgetItem, QPushButton, \
     QAbstractItemView
 from PySide6.QtCore import Qt, QSettings, QModelIndex
-from сore.search import search_in_dictionary
-from сore.session import state, UserSession
-from сore.word_operations import (
+from core.search import search_in_dictionary
+from core.session import state, UserSession
+from core.word_operations import (
     add_user_word,
     get_all_user_words,
     add_folder,
@@ -22,7 +22,7 @@ from сore.word_operations import (
     get_all_user_folder_words_id,
     get_word_bare_and_translation,
 )
-from сore.identification import forget_user
+from core.identification import forget_user
 
 from Config.logger_config import log
 

@@ -6,8 +6,8 @@ from PySide6.QtCore import QSettings
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QApplication, QDialog
 
-from сore.identification import login_user
-from сore.session import state
+from core.identification import login_user
+from core.session import state
 from ui.ui_connection.reg.register import SignUp
 from ui.ui_connection.title_window import Title
 
