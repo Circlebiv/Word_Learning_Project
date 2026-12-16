@@ -1,3 +1,4 @@
+
 import re
 import sqlite3
 from pathlib import Path
@@ -37,7 +38,8 @@ def search_in_dictionary(words, table, is_phrasal):
     cur = con.cursor()
     for word in words:
         if table == 'All':
-            searched = cur.execute(f"""SELECT * FROM (
+            searched = cur.execute \
+                (f"""SELECT * FROM (
                                         SELECT {wtf_search[0]}, {wtf_search[1]}, 'noun' AS source_table FROM nouns
                                         UNION ALL
                                         SELECT {wtf_search[0]}, {wtf_search[1]}, 'verb' AS source_table FROM verbs
@@ -48,12 +50,15 @@ def search_in_dictionary(words, table, is_phrasal):
                                         ) 
                                         WHERE {wtf_search[0]} LIKE ?
 
-                                                """, (f'%{word}%',)).fetchall()
+                                                """, (f'%{word}%',
+            )).fetchall()
         else:
-            searched = cur.execute(f"""SELECT {wtf_search[0]}, {wtf_search[1]}
+            searched = cur.execute \
+                (f"""SELECT {wtf_search[0]}, {wtf_search[1]}
                                         FROM {table}
                                         WHERE {wtf_search[0]} LIKE ?
-                                        """,(f'%{word}%',)).fetchall()
+                                        """ ,(f'%{word}%',
+            )).fetchall()
         if searched:
             log.info(
                 f"Для слова '{word}' найдено совпадений в БД: {len(searched)}"
@@ -72,27 +77,39 @@ def search_in_dictionary(words, table, is_phrasal):
         for word_and_translation in result:  # [('человек', 'person, people; man'), ... ]
             for meaning in word_and_translation:
                 for elem in meaning[1].replace(";", ",").split(","):
-                    if (is_phrasal and elem.count(" ") == 0) or not is_phrasal:
-                        flattened.append((elem.strip(), meaning[0], meaning[-1]))
+                    elem = elem.strip()
+                    if elem and meaning[0].strip() and \
+                            ((is_phrasal and elem.count(" ") == 0) or not is_phrasal):
+                        flattened.append((elem, meaning[0].strip(), meaning[-1]))
     elif en:
-        # print(result)
+        print(result)
         for word_and_translation in result:
             # print(word_and_translation)
             for meaning in word_and_translation:
                 # print(meaning)  # CLEAN PRINTS
                 # print("------", meaning[0])
                 for elem in meaning[0].replace(";", ",").split(","):
-                    # print(f"zzzzz {elem}")
-                    # print((elem.strip(), meaning[1], meaning[-1]))
-                    if any(word in elem for word in  words): #Fixed search bug
-                        print(f"yyyyy {elem}")
-                        if (is_phrasal and (elem.strip().count(" ") != 0 or elem.strip().count("-") != 0)) or not is_phrasal:
-                            flattened.append((elem.strip(), meaning[1], meaning[-1]))
+                    elem = elem.strip()
+                    if elem and meaning[1].strip() and any(
+                            word.casefold() in elem.casefold() for word in words
+                    ):
+                        if (is_phrasal and (elem.count(" ") != 0 or elem.count(
+                                "-"
+                        ) != 0)) or not is_phrasal:
+                            flattened.append((elem, meaning[1].strip(), meaning[-1]))
 
-    # Short (more appropriate) words become first
-    # Added x[0] not in words to return imputed word firstly
-    # print(flattened)
-    flattened = sorted(flattened, key=lambda x: (x[0] not in words, len(x[0])))
+    search_index = 1 if ru else 0
+    search_words = [word.casefold() for word in words]
+
+    def sort_key(item):
+        searched_word = item[search_index].strip().lower()
+        exact = searched_word in search_words
+        starts_with = any(searched_word.startswith(word) for word in search_words)
+        return (not exact, not starts_with, len(searched_word))
+
+    # Empty delter
+    flattened = [item for item in flattened if item[0].strip() and item[1].strip()]
+    flattened = sorted(flattened, key=sort_key)
 
     #
     # print(flattened)
@@ -107,3 +124,4 @@ def search_in_dictionary(words, table, is_phrasal):
 # print(search_in_dictionary('человек', 'All'))
 
 # print(search_in_dictionary('man', 'All'))
+
