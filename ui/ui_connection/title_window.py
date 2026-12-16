@@ -143,6 +143,7 @@ class Title:
             )
         )
         all_word_data = folder_words | word_data
+        print(f"all_word_data: {all_word_data}") # TO DELLETE
 
 
     def expand_manager(self):
@@ -160,13 +161,14 @@ class Title:
                     self.ui.treeView.expand(item.index())
 
     def fill_in_folder_chooser(self):
-
         folders = get_user_folders(self.user_id)
-        # if not folders:
-        #     add_folder("general", self.user_id, 0)
+        if not folders:
+            log.info("No folders found, creating 'general'")
+            pos = generate_new_folder_index(self.user_id)
+            add_folder("general", self.user_id, pos)
+            folders = get_user_folders(self.user_id)
 
-        folders = get_user_folders(self.user_id)
-
+        self.folder_chooser.clear()
         for elem in folders:
             self.folder_chooser.addItem(elem[0])
 
@@ -187,11 +189,16 @@ class Title:
         pass
 
     def handle_add_folder(self):
-        text = self.folder_name_input.text().strip()
+        text = self.ui.folder_name_input.text().strip()
+
+        if not text:
+            log.error("Folder name is empty")
+            return
 
         pos = generate_new_folder_index(self.user_id)
 
-        # add_folder(text, self.user_id, pos)
+        add_folder(text, self.user_id, pos)
+
         self.to_fill_tree()
         self.fill_in_folder_chooser()
 
@@ -216,35 +223,40 @@ class Title:
     def to_fill_tree(self):
         self.clear_tree()
 
-        words = get_all_user_words(self.user_id)
-        log.info(f"Got user's words: {words}")
-        if words:
-
+        folders = get_user_folders(self.user_id)
+        if not folders:
+            log.info("No folders found, creating 'general'")
+            pos = generate_new_folder_index(self.user_id)
+            add_folder("general", self.user_id, pos)
             folders = get_user_folders(self.user_id)
 
-            user_folders = {}
+        user_folders = {}
 
-            for folder in folders:
-                folder_name = folder[0]
+        for folder in folders:
+            folder_name = folder[0]
 
-                folder_id = get_folder_id(folder_name, self.user_id)
+            folder_id = get_folder_id(folder_name, self.user_id)
 
-                folder_object = QStandardItem(folder_name)
+            folder_object = QStandardItem(folder_name)
 
-                self.model.invisibleRootItem().appendRow(folder_object)
+            self.model.invisibleRootItem().appendRow(folder_object)
 
-                folder_idx = self.model.index(folder_object.row(), 4)
+            folder_idx = self.model.index(folder_object.row(), 4)
 
-                user_folders[folder_name] = folder_object
+            user_folders[folder_name] = folder_object
 
-                # OPTIONS DELETE/CLEAR
-                del_folder_btn = QPushButton('Delete folder')
-                del_folder_btn.clicked.connect(
-                    lambda checked, fid=folder_id: self.handle_delete_folder(fid)
-                )
+            # OPTIONS DELETE/CLEAR
+            del_folder_btn = QPushButton('Delete folder')
+            del_folder_btn.clicked.connect(
+                lambda checked, fid=folder_id: self.handle_delete_folder(fid)
+            )
 
-                self.ui.treeView.setIndexWidget(folder_idx, del_folder_btn)
+            self.ui.treeView.setIndexWidget(folder_idx, del_folder_btn)
 
+        words = get_all_user_words(self.user_id)
+        log.info(f"Got user's words: {words}")
+
+        if words:
             for word in words:
                 table_id = word.folder_id
                 word_text = word.word
