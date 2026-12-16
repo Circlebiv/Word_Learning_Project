@@ -73,9 +73,9 @@ def search_in_dictionary(words, table, is_phrasal):
             for meaning in word_and_translation:
                 for elem in meaning[1].replace(";", ",").split(","):
                     if (is_phrasal and elem.count(" ") == 0) or not is_phrasal:
-                        flattened.append((meaning[0], elem, meaning[-1]))
+                        flattened.append((elem.strip(), meaning[0], meaning[-1]))
     elif en:
-        print(result)
+        # print(result)
         for word_and_translation in result:
             # print(word_and_translation)
             for meaning in word_and_translation:
